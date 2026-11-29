@@ -131,7 +131,7 @@ put_char:
 [bits 32]
 section .text
 ;---------------------------------------------
-;func des：put_str通过put——char打印字符串
+;func des：put_str通过put_char打印字符串
 ;input：栈中参数未打印的字符串
 ;output：无
 ;---------------------------------------------
@@ -151,9 +151,80 @@ put_str:
     jz .str_done
     push ecx                ; 传递需要打印的字符
     call put_char
+    add esp, 4
     inc ebx
     jmp .loop_call_put_char
 .str_done:
     pop ecx
     pop ebx
+    ret
+
+[bits 32]
+section .data
+put_int_buffer dq 0                 ; 定义8B缓冲区用于数字到字符的转换
+section .text
+;---------------------------------------------
+;func des：put_int通过put_char打印整数
+;input：栈中参数未打印的整数
+;output：无
+;detail：打印十进制15，只会打印f，不会打印0xf
+;---------------------------------------------
+global put_int
+put_int:
+    pushad
+    mov ebp, esp
+    mov eax, [ebp +36]
+    mov edx, eax
+    mov edi, 7                      ; 指定在put_int_buffer的第7个位置开始存储
+    mov ecx, 8                      ; 32位的数字，有8个16进制数字
+    mov ebx, put_int_buffer
+
+; 将32位数字按照16进制的形式从低位到高位逐个处理
+.16based_4bits:
+    and edx, 0x0000000F     ; 取低4位
+    cmp edx, 9              ; 检查是否是10，即a
+    jg .is_A2F
+    add edx, '0'            ; 将数字转换为字符
+    jmp .store
+
+.is_A2F:
+    sub edx, 10             ; 将数字转换为字符
+    add edx, 'a'            ; 将数字转换为字符
+
+.store:
+    mov [ebx + edi], dl    ; 将字符存储到缓冲区
+    dec edi                  ; 指针前移一个字符
+    shr eax, 4
+    mov edx, eax
+    loop .16based_4bits
+
+; 16进制数字转换完成，将缓冲区中的字符打印出来
+; 将高位连续的字符去掉，比如字符000123变成123
+.ready_to_print:
+    inc edi                 ; 此时edi的值是0xffffffff，加1让其初始化为0
+.skip_prefix_0:
+    cmp edi, 8              ; 判断是否打印完成所有的字符
+    
+    je .full0
+.go_on_skip:
+    mov cl, [put_int_buffer + edi]
+    inc edi
+    cmp cl, '0'
+    je .skip_prefix_0       ; 如果是0，继续跳转
+    ; 不是'0'的时候就从当前字符开始打印
+    dec edi                 ; edi在上面的inc中已经指向下一个字符，这里进行退回
+    jmp .put_each_num      ; 跳转到打印每个字符
+
+
+.full0:
+    mov cl, '0'
+.put_each_num:
+    push ecx
+    call put_char
+    add esp, 4
+    inc edi                             ; edi指向下一个字符
+    mov cl, [put_int_buffer + edi]
+    cmp edi, 8
+    jl .put_each_num
+    popad
     ret

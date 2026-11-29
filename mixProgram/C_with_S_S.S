@@ -20,8 +20,8 @@ asm_print:
     push ebp
     mov ebp, esp
     mov ebx, 1              ; fd = 1, stdout
-    mov ecx, [ebp+8]        ; len
-    mov edx, [ebp+12]       ; str
+    mov ecx, [ebp+8]        ; str
+    mov edx, [ebp+12]       ; len
     mov eax, 4              ; sys_write
     int 0x80                ; 调用系统调用
     pop ebp
