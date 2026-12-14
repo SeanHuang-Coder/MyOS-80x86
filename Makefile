@@ -2,10 +2,10 @@ BIN_DIR = binDir
 KERNEL_DIR = kernel
 LIB_DIR = lib
 LIB_KERNEL_DIR = lib/kernel
+LIB_USER_DIR = lib/user
 
-
-
-KERNEL_TARGET = ${KERNEL_DIR}/*.o ${LIB_KERNEL_DIR}/*.o
+# 定义kernel的目标文件
+KERNEL_TARGET = ${KERNEL_DIR}/*.o ${LIB_KERNEL_DIR}/*.o ${LIB_USER_DIR}/*.o
 #导出所有的目录
 export BIN_DIR KERNEL_DIR LIB_DIR LIB_KERNEL_DIR
 
@@ -38,7 +38,6 @@ clean:
 	@echo "清理"
 
 	rm -f bochs.out \
-		${BIN_DIR}/mbr.bin ${BIN_DIR}/loader.bin ${BIN_DIR}/kernel.bin \
-		${KERNEL_TARGET}
+		${BIN_DIR}/*.bin ${KERNEL_TARGET}
 
 	@echo "清理完成"
