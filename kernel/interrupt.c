@@ -29,22 +29,26 @@ struct gate_desc {
 static struct gate_desc idt[IDT_DESC_CNT];
 
 extern intr_handler intr_entry_table[IDT_DESC_CNT];
+char* intr_name[IDT_DESC_CNT];          // 保存异常名称
+intr_handler idt_table[IDT_DESC_CNT];   // 中断处理函数中具体的处理函数
 
 // 初始化中断门描述符
-static void make_idt_desc(struct gate_desc* p_gdesc, uint8_t u8Attr, intr_handler function);
+static void make_idt_desc(struct gate_desc* p_gdesc, uint8_t u08Attr, intr_handler function);
 // 初始化中断描述符表
 static void idt_desc_init(void);
+// 通用中断处理函数，一般用于处理异常中断
+static void general_intr_handler(uint8_t u08IntVecNum);
+// 初始化异常中断处理函数
+static void exception_init(void);
 
 
 
-
-
-static void make_idt_desc(struct gate_desc* p_stdesc, uint8_t u8Attr, intr_handler function)
+static void make_idt_desc(struct gate_desc* p_stdesc, uint8_t u08Attr, intr_handler function)
 {
     p_stdesc->func_offset_low_word = ((uint32_t)function) & 0x0000FFFF;
     p_stdesc->selector = SELECTOR_K_CODE;
     p_stdesc->dcount = 0;
-    p_stdesc->attribute = u8Attr;
+    p_stdesc->attribute = u08Attr;
     p_stdesc->func_offset_high_word = ((uint32_t)function >> 16) & 0xFFFF;
 }
 
@@ -80,13 +84,58 @@ static void pic_init(void)
     put_str("pic_init done\n");
 }
 
+static void general_intr_handler(uint8_t u08IntVecNum)
+{
+    if (u08IntVecNum == 0x27 || u08IntVecNum == 0x2f)
+    {
+        /* 
+            IRQ7 和IRQ15 会产生伪中断，无需处理
+            产生伪中断的原因有许多，比如中断线路上电气信号异常、中断请求本身有问题...
+            在本虚拟机的接口中，IRQ7 和IRQ15 分别接的是并口1和保留，他们两个无法通过IMR寄存器屏蔽，所以这里单独处理
+        */
+        return;
+    }
+    put_str("int vector: 0x");
+    put_int(u08IntVecNum);
+    put_char('\n');
+}
 
+static void exception_init(void)
+{
+    for ( uint8_t i = 0; i < IDT_DESC_CNT; i++)
+    {
+        idt_table[i] = general_intr_handler;    // 中断处理函数统一设置为general_intr_handler，后续根据需要修改
+        intr_name[i] = "unknown";               // 先统一将中断处理函数名称设置为"unknown"
+    }
+    // 对异常名称进行一个一个的初始化
+    intr_name[0] = "#DE Divide Error";
+    intr_name[1] = "#DB Debug Exception";
+    intr_name[2] = "NMI Interrupt";
+    intr_name[3] = "#BP Breakpoint Exception";
+    intr_name[4] = "#OF Overflow Exception";
+    intr_name[5] = "#BR BOUND Range Exceeded Exception";
+    intr_name[6] = "#UD Invalid Opcode Exception";
+    intr_name[7] = "#NM Device Not Available Exception";
+    intr_name[8] = "#DF Double Fault Exception";
+    intr_name[9] = "Coprocessor Segment Overrun";
+    intr_name[10] = "#TS Invalid TSS Exception";
+    intr_name[11] = "#NP Segment Not Present";
+    intr_name[12] = "#SS Stack Fault Exception";
+    intr_name[13] = "#GP General Protection Exception";
+    intr_name[14] = "#PF Page-Fault Exception";
+    // intr_name[15] 第15项是intel保留项，未使用
+    intr_name[16] = "#MF x87 FPU Floating-Point Error";
+    intr_name[17] = "#AC Alignment Check Exception";
+    intr_name[18] = "#MC Machine-Check Exception";
+    intr_name[19] = "#XF SIMD Floating-Point Exception";
+}
 
 
 void idt_init(void)
 {
     put_str("idt_init\n");
     idt_desc_init();    // 初始化中断描述符表
+    exception_init();   // 初始化异常中断处理函数
     pic_init();         // 可编程中断控制器初始化
 
     /* 加载idt */

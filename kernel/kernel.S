@@ -5,6 +5,7 @@
 %define ZERO push 0         ; 如果相关的异常中CPU没有压入错误码，为了保持统一，这里压入0
 
 extern put_str              ; 外部函数，用于显示字符串
+extern idt_table
 ;--------------------------------------------------------------------
 
 section .data
@@ -16,20 +17,42 @@ intr_entry_table:           ; 中断向量表
 section .text
 intr%1entry:
     %2
-    push intr_str       ; 传入中断字符串的地址
-    call put_str        ; 调用打印字符串函数
-    add esp, 4          ; 清理栈
-    ; 我们采用的手动EOI模式，所以需要给中断控制器8259A发送EOI信号
+    ; 保存上下文
+    push ds
+    push es
+    push fs
+    push gs
+    pushad              ; pushad的意思是 push all double word register，压栈顺序是eax, ecx, edx, ebx, esp, ebp, esi, edi
     mov al, 0x20
+
+    ; 我们采用的手动EOI模式，所以需要给中断控制器8259A发送EOI信号
+    mov al, 0x20        ; 中断结束命令EOI 操作的OCW2
     out 0xa0, al        ; 先给从片发送EOI信号
     out 0x20, al        ; 再给主片发送EOI信号
 
-    add esp, 4          ; 跳过错误码
+    push %1
+    call [idt_table + %1*4]     ; 调用具体的中断处理函数
+    jmp intr_exit
+
     iret
 
 section .data
     dd intr%1entry
 %endmacro
+
+section .text
+global intr_exit
+intr_exit:
+    add esp, 4          ; 跳过错误码
+    popad
+    pop gs
+    pop fs
+    pop es
+    pop ds
+    add esp, 4          ; 跳过错误码
+    iret
+
+
 
 VECTOR 0x00,ZERO
 VECTOR 0x01,ZERO
