@@ -12,6 +12,9 @@
 #define PIC_S_CTRL 0xA0             // 从PIC控制端口
 #define PIC_S_DATA 0xA1             // 从PIC数据端口
 
+#define EFLAGS_IF  0x00000200       // eflags寄存器中的IF位
+#define GET_EFLAGS(EFLAG_VAR)   asm volatile("pushfl; popl %0" : "=g"(EFLAG_VAR))   // 获取eflags寄存器的值并保存到EFLAG_VAR
+
 
 
 /* 中断门描述符结构体 */
@@ -61,7 +64,14 @@ static void idt_desc_init(void)
     put_str("idt_init done\n");
 }
 
-/* 初始化可编程中断控制器8259A */
+/******************************************
+ * @description: 初始化可编程中断控制器8259A
+ * @param none
+ * @return void
+ * @author hsl2026
+ * @date 2026-12-20
+ * @details 初始化可编程中断控制器8259A，设置主片和从片的中断向量、工作模式、触发方式等
+ */
 static void pic_init(void)
 {
 /* ICW初始化 */
@@ -84,6 +94,15 @@ static void pic_init(void)
     put_str("pic_init done\n");
 }
 
+
+/****************************************
+ * @description: 通用中断处理函数，一般用于处理异常中断
+ * @param u08IntVecNum: 中断向量号
+ * @return void
+ * @author hsl2026
+ * @date 2026-12-20
+ * @details 通用中断处理函数，一般用于处理异常中断
+ */
 static void general_intr_handler(uint8_t u08IntVecNum)
 {
     if (u08IntVecNum == 0x27 || u08IntVecNum == 0x2f)
@@ -100,6 +119,14 @@ static void general_intr_handler(uint8_t u08IntVecNum)
     put_char('\n');
 }
 
+/**********************************
+ * @description: 初始化异常中断处理函数
+ * @param none
+ * @return void
+ * @author hsl2026
+ * @date 2026-12-20
+ * @details 初始化异常中断处理函数，将所有异常中断处理函数统一设置为general_intr_handler，后续根据需要修改
+ */
 static void exception_init(void)
 {
     for ( uint8_t i = 0; i < IDT_DESC_CNT; i++)
@@ -131,6 +158,95 @@ static void exception_init(void)
 }
 
 
+/****************************************
+ * @description: 获取当前eflags IF的状态
+ * @param none
+ * @return enum intr_status
+ * @author hsl2026
+ * @date 2026-12-23
+ * @details 获取当前eflags IF的状态，用于判断中断是否开启
+ */
+enum intr_status intr_get_status()
+{
+    uint32_t eflags = 0;
+    GET_EFLAGS(eflags);
+    return (eflags & EFLAGS_IF) ? INTR_ON : INTR_OFF;
+}
+
+
+/***************************************
+ * @description: 设置中断状态
+ * @param status: 中断状态
+ * @return enum intr_status
+ * @author hsl2026
+ * @date 2026-12-23
+ * @details 设置中断状态，返回旧中断状态
+ */
+enum intr_status intr_set_status(enum intr_status status)
+{
+    return (status & INTR_ON) ? intr_enable() : intr_disable();
+}
+
+/***************************************
+ * @description: 开启中断
+ * @param none
+ * @return enum intr_status
+ * @author hsl2026
+ * @date 2026-12-23
+ * @details 开启中断，返回旧中断状态
+ */
+enum intr_status intr_enable()
+{
+    enum intr_status old_status;
+    if (INTR_OFF == intr_get_status())
+    {
+        old_status = INTR_OFF;
+        asm volatile("sti" :::"memory");
+        return old_status;
+    }
+    else
+    {
+        old_status = INTR_ON;
+        return old_status;
+    }
+}
+
+/**************************************
+ * @description: 关闭中断
+ * @param none
+ * @return enum intr_status
+ * @author hsl2026
+ * @date 2026-12-23
+ * @details 关闭中断，返回旧中断状态
+ */
+enum intr_status intr_disable()
+{
+    enum intr_status old_status;
+    if (INTR_OFF == intr_get_status())
+    {
+        old_status = INTR_OFF;
+        return old_status;
+    }
+    else
+    {
+        old_status = INTR_ON;
+        asm volatile("cli" :::"memory");
+        return old_status;
+    }
+}
+
+
+
+
+
+/********************************
+ * @description: 初始化中断描述符表IDT
+ * @param none
+ * @return void
+ * @author hsl2026
+ * @date 2026-12-20
+ * @details 初始化中断描述符表IDT，将所有中断门描述符初始化为general_intr_handler，后续根据需要修改
+ */
 void idt_init(void)
 {
     put_str("idt_init\n");
