@@ -1,7 +1,8 @@
 #ifndef __KERNEL_DEBUG_H__
 #define __KERNEL_DEBUG_H__
+#include "stdint.h"
 
-void panic_spin (char* filename, int line, const char* func, const char*condition);
+void panic_spin (char* pFilename, int32_t i32Line, const char* pFunc, const char* pCondition);
 /***********************
  * __VA_ARGS__代表的是所有与...相关的参数
  */
