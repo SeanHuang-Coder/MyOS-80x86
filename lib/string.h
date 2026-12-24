@@ -2,6 +2,9 @@
 #define __LIB_STRING_H__
 #include "stdint.h"
 
+#define NULL ((void*)0)
+
+
 // 内存操作相关函数
 void memset(void* pDst, uint8_t u08Val, uint32_t u32Size);
 void memcpy(void* pDst, const void* pSrc, uint32_t u32Size);
