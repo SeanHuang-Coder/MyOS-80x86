@@ -1,14 +1,14 @@
 # 存放所有的目标文件，  需要注意目标文件放置顺序是调用在前，被调用在后
 target=${KERNEL_DIR}/main.o ${LIB_KERNEL_DIR}/print.o ${KERNEL_DIR}/interrupt.o \
 		${KERNEL_DIR}/init.o ${KERNEL_DIR}/kernel.o ${DEVICE_DIR}/timer.o \
-		${KERNEL_DIR}/debug.o ${LIB_DIR}/string.o
+		${KERNEL_DIR}/debug.o ${LIB_DIR}/string.o ${LIB_KERNEL_DIR}/bitmap.o
 
 # 存放所有的头文件
 INCLUDE_FLAGS = -I ${KERNEL_DIR} -I ${LIB_KERNEL_DIR} -I ${LIB_DIR} \
 				-I ${DEVICE_DIR} -I ${LIB_USER_DIR}
 
 # 不需要栈保护和内置函数
-CFLAGS = -m32 -fno-stack-protector -fno-builtin -fno-pic
+CFLAGS = -m32 -fno-stack-protector -fno-builtin -fno-pic -std=gnu99
 
 
 compileKernel: ${target}
