@@ -8,7 +8,7 @@
 struct bitmap
 {
     // 位图的字节长度
-    uint32_t btmp_bytes_len;
+    uint32_t u32BitmapBytesLen;
     // 位图指针
     uint8_t* bits;
 };

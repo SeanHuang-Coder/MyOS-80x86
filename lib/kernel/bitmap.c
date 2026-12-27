@@ -106,7 +106,7 @@ int32_t bitmap_scan(struct bitmap* pBm, uint32_t u32Cnt)
  */
 void bitmap_set(struct bitmap* pBm, uint32_t u32BitIdx, bool bValue)
 {
-    ASSERT((bValue == true) || (bValue == false));
+    ASSERT(((bValue == true) || (bValue == false)) && (pBm != NULL));
     uint32_t u32ByteIdx = u32BitIdx / 8;
     uint32_t u32BitOdd = u32BitIdx % 8;
     if (bValue)
