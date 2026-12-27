@@ -13,7 +13,7 @@
  */
 void bitmap_init(struct bitmap* pBm)
 {
-    memset(pBm->bits, 0, pBm->btmp_bytes_len);
+    memset(pBm->bits, 0, pBm->u32BitmapBytesLen);
 }
 
 /*************************************
@@ -47,13 +47,13 @@ int32_t bitmap_scan(struct bitmap* pBm, uint32_t u32Cnt)
     uint32_t u32NextBit;
     uint32_t u32Cnt4KBlock;
     // 首先进行字节扫描，查找第一个为0的字节
-    while ((0xFF == pBm->bits[u32ByteIdx]) && (u32ByteIdx < pBm->btmp_bytes_len))
+    while ((0xFF == pBm->bits[u32ByteIdx]) && (u32ByteIdx < pBm->u32BitmapBytesLen))
     {
         u32ByteIdx++;
     }
 
     // 在内存池中没有连续的u32Cnt个0位
-    if (u32ByteIdx >= pBm->btmp_bytes_len)
+    if (u32ByteIdx >= pBm->u32BitmapBytesLen)
     {
         return -1;
     }
@@ -69,7 +69,7 @@ int32_t bitmap_scan(struct bitmap* pBm, uint32_t u32Cnt)
         return i32BitIdxStart;
     }
     // 申请多个位，需要判断是否有足够的连续0位
-    u32BitLeft = pBm->btmp_bytes_len * 8 - i32BitIdxStart;
+    u32BitLeft = pBm->u32BitmapBytesLen * 8 - i32BitIdxStart;
     u32NextBit = i32BitIdxStart + 1;
     u32Cnt4KBlock = 1;
 

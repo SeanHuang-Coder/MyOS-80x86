@@ -2,7 +2,7 @@
 #include "print.h"
 #include "interrupt.h"
 #include "timer.h"
-
+#include "memory.h"
 
 /*************************
  * @description 初始化
@@ -17,5 +17,6 @@ void init_all()
     put_str("init_all\n");
     idt_init();                 // 中断初始化
     timer_init();               // 定时器初始化
+    memory_init();              // 内存初始化
     put_str("init_all done\n");
 }

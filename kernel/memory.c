@@ -65,8 +65,8 @@ static void memory_pool_init(uint32_t u32AllMem)
     kernelPool.phySize = u16KernelFreePages * PG_SIZE;
     userPool.phySize = u16UserFreePages * PG_SIZE;
 
-    kernelPool.poolBitmap.btmp_bytes_len = u32KernelBitmapLength;
-    userPool.poolBitmap.btmp_bytes_len = u32UserBitmapLength;
+    kernelPool.poolBitmap.u32BitmapBytesLen = u32KernelBitmapLength;
+    userPool.poolBitmap.u32BitmapBytesLen = u32UserBitmapLength;
 
     kernelPool.poolBitmap.bits = (uint8_t*)MEM_BITMAP_BASE;
     userPool.poolBitmap.bits = (uint8_t*)(MEM_BITMAP_BASE + u32KernelBitmapLength);
@@ -104,7 +104,10 @@ static void memory_pool_init(uint32_t u32AllMem)
 void memory_init(void)
 {
     put_str("memory_init start\n");
-    uint32_t u32TotalMem = (*(uint32_t*)0xb00);
+    uint32_t u32TotalMem = (*(uint32_t*)0xB03);
+    put_str("total_mem: ");
+    put_int(u32TotalMem);
+    put_str("\n");
     memory_pool_init(u32TotalMem);
     put_str("memory_init end\n");
 }
