@@ -2,11 +2,11 @@
 target=${KERNEL_DIR}/main.o ${LIB_KERNEL_DIR}/print.o ${KERNEL_DIR}/interrupt.o \
 		${KERNEL_DIR}/init.o ${KERNEL_DIR}/kernel.o ${DEVICE_DIR}/timer.o \
 		${KERNEL_DIR}/debug.o ${LIB_DIR}/string.o ${LIB_KERNEL_DIR}/bitmap.o \
-		${KERNEL_DIR}/memory.o
+		${KERNEL_DIR}/memory.o ${THREAD_DIR}/thread.o
 
 # 存放所有的头文件
 INCLUDE_FLAGS = -I ${KERNEL_DIR} -I ${LIB_KERNEL_DIR} -I ${LIB_DIR} \
-				-I ${DEVICE_DIR} -I ${LIB_USER_DIR}
+				-I ${DEVICE_DIR} -I ${LIB_USER_DIR} -I ${THREAD_DIR}
 
 # 不需要栈保护和内置函数
 CFLAGS = -m32 -fno-stack-protector -fno-builtin -fno-pic -std=gnu99
@@ -31,4 +31,7 @@ ${DEVICE_DIR}/%.o: ${DEVICE_DIR}/%.c
 	gcc ${CFLAGS} -c $< ${INCLUDE_FLAGS} -o $@
 
 ${LIB_DIR}/%.o: ${LIB_DIR}/%.c
+	gcc ${CFLAGS} -c $< ${INCLUDE_FLAGS} -o $@
+
+${THREAD_DIR}/%.o: ${THREAD_DIR}/%.c
 	gcc ${CFLAGS} -c $< ${INCLUDE_FLAGS} -o $@
