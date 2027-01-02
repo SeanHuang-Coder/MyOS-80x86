@@ -134,7 +134,18 @@ bool list_empty(struct list* plist)
  */
 uint32_t list_len(struct list* plist)
 {
-
+    uint32_t len = 0;
+    struct list_elem* cur = plist->head.next;
+    if (list_empty(plist))
+    {
+        return 0;
+    }
+    while (cur != &plist->tail)
+    {
+        len++;
+        cur = cur->next;
+    }
+    return len;
 }
 
 
