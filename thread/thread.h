@@ -1,6 +1,8 @@
 #ifndef __THREAD_THREAD_H__
 #define __THREAD_THREAD_H__
 #include "stdint.h"
+#include "list.h"
+
 
 // 自定义通用函数类型，它将在很多线程函数中作为形参类型
 typedef void (*thread_func)(void*);
@@ -75,11 +77,21 @@ struct thread_stack
 /* 进程和线程的PCB */
 struct task_struct
 {
-    uint32_t* self_kstack;          // 线程自己的内核栈
-    enum task_status status;        // 线程状态
-    uint8_t priority;               // 线程优先级
-    char name[16];                  // 线程名称
-    uint32_t stack_magic;           // 栈的边界标志位，用于检测栈溢出
+    uint32_t* self_kstack;                      // 线程自己的内核栈
+    enum task_status status;                    // 线程状态
+    char name[16];                              // 线程名称
+    uint8_t priority;                           // 线程优先级
+    
+    uint8_t ticks;                              // 线程在处理器上运行的嘀嗒数
+    uint32_t elapsed_ticks;                     // 当前任务在上CPU运行至今占用的CPU嘀嗒数
+    
+    struct list_elem general_tag;               // 线程在一般的队列中的节点
+    struct list_elem all_list_tag;              // 用于线程队列thread_all_list中的节点
+    
+    uint32_t* pgdir;                            // 进程页表的虚拟地址
+
+
+    uint32_t stack_magic;                       // 栈的边界标志位，用于检测栈溢出
 };
 
 void init_thread(struct task_struct* pthread, char* name, int priority);
