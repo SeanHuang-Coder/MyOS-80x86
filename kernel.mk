@@ -2,7 +2,7 @@
 target=${KERNEL_DIR}/main.o ${LIB_KERNEL_DIR}/print.o ${KERNEL_DIR}/interrupt.o \
 		${KERNEL_DIR}/init.o ${KERNEL_DIR}/kernel.o ${DEVICE_DIR}/timer.o \
 		${KERNEL_DIR}/debug.o ${LIB_DIR}/string.o ${LIB_KERNEL_DIR}/bitmap.o \
-		${KERNEL_DIR}/memory.o ${THREAD_DIR}/thread.o
+		${KERNEL_DIR}/memory.o ${THREAD_DIR}/thread.o ${LIB_KERNEL_DIR}/list.o
 
 # 存放所有的头文件
 INCLUDE_FLAGS = -I ${KERNEL_DIR} -I ${LIB_KERNEL_DIR} -I ${LIB_DIR} \
